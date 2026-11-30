@@ -1,0 +1,20 @@
+# secrets and runtime data — never commit
+.env
+backups/
+uploads/
+*.noc-ste
+
+# build output and caches
+node_modules/
+dist/
+backend/static/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.tsbuildinfo
+.DS_Store
+
+# customer spreadsheets used with tools/legacy-import (keep them out of the repo)
+*.xlsx
+*.xls
+*.csv

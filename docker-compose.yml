@@ -1,0 +1,48 @@
+# NOC-STE. Normally managed with ./noc-ste.sh (install, start, stop, backup, ...).
+name: noc-ste
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: nocste
+      MYSQL_USER: nocste
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?run ./noc-ste.sh install first}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?run ./noc-ste.sh install first}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  app:
+    build: .
+    image: noc-ste:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: mysql+pymysql://nocste:${MYSQL_PASSWORD}@db:3306/nocste?charset=utf8mb4
+      SECRET_KEY: ${SECRET_KEY:?run ./noc-ste.sh install first}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_FULL_NAME: ${ADMIN_FULL_NAME:-Administrator}
+      SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES:-30}
+      SESSION_MAX_MINUTES: ${SESSION_MAX_MINUTES:-720}
+      RESERVATION_HOLD_DAYS: ${RESERVATION_HOLD_DAYS:-7}
+      GUNICORN_WORKERS: ${GUNICORN_WORKERS:-3}
+      MCP_ENABLED: ${MCP_ENABLED:-true}
+      MCP_ALLOWED_ORIGINS: ${MCP_ALLOWED_ORIGINS:-}
+    ports:
+      - "${HTTP_PORT:-8080}:8000"
+    volumes:
+      - uploads:/data/uploads
+
+volumes:
+  db_data:
+  uploads:

@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/__pycache__
+**/.pytest_cache
+backend/uploads
+backend/static
+backend/tests
+backups
+.env
+*.noc-ste
