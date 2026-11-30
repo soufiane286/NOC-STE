@@ -9,7 +9,7 @@ React + TypeScript + Tailwind interface · Flask REST API · MySQL · Docker.
 On a Linux server (Ubuntu, Debian, Raspberry Pi OS 64-bit, RHEL family) with internet access:
 
 ```bash
-git clone https://github.com/<you>/noc-ste.git     # or: unzip noc-ste.zip
+git clone https://github.com/soufiane286/NOC-STE 
 cd noc-ste
 sudo ./noc-ste.sh install
 ```
